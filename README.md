@@ -75,6 +75,16 @@ intent Status: `draft → approved → building → done` (중단 시 `dropped`)
 5. 반복되는 리뷰 지적을 `.claude/skills/`로 옮깁니다.
 6. PR 리뷰 자동화와 Maintain 루프를 붙입니다.
 
+## 릴리스
+
+버전은 `.claude-plugin/plugin.json`의 `version` 한 곳에서만 관리합니다. `marketplace.json`에는 버전을 적지 않습니다.
+
+1. 변경 사항을 커밋합니다.
+2. `plugin.json`의 `version`을 올립니다. 기능 추가는 `0.x.0`, 수정은 `0.x.y`를 올립니다.
+3. `claude plugin validate .`로 검증하고 푸시합니다.
+
+버전을 올리지 않으면 이미 설치한 쪽에서는 변경 사항을 받지 않습니다.
+
 ## 로드맵
 
 - [x] v0.1 — `baton` 스킬, 산출물 템플릿, `/baton:intent`
