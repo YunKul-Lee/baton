@@ -12,8 +12,8 @@ Baton이 정하는 것은 **단계 순서, 승인 지점, 산출물 위치**입�
 superpowers가 먼저 설치되어 있어야 합니다.
 
 ```
-/plugin marketplace add YunKul-Lee/baton
-/plugin install baton@baton
+/plugin marketplace add yunkul-lee/baton
+/plugin install baton@yunkul-lee
 ```
 
 ## 사용법
