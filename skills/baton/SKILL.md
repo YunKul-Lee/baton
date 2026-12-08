@@ -34,7 +34,7 @@ description: Use when starting new work in a repository that uses Baton (an inte
 | Build | plan, 코드 | writing-plans → subagent-driven-development 또는 executing-plans, using-git-worktrees | plan 승인(`Status: approved`, intent는 `building`) 후에만 코드 작성 |
 | Test | 실행 증거 | test-driven-development, verification-before-completion, systematic-debugging | 테스트·빌드를 실제로 실행한 출력 |
 | Deploy | 리뷰, 머지 | requesting-code-review, receiving-code-review, finishing-a-development-branch | 사용자가 머지·배포 승인 → intent `Status: done` |
-| Maintain | 새 intent, lessons | systematic-debugging → 큰 문제는 새 intent로 Plan에 되돌림 | 재발 방지 장치(테스트, hook, 문서) 추가 |
+| Maintain | 새 intent, lessons | systematic-debugging → 큰 문제는 새 intent로 Plan에 되돌림 | 재발 방지 장치(테스트, `/baton:guard` 규칙, 문서) 추가 |
 
 intent Status 흐름: `draft → approved → building → done` (중단 시 `dropped`). spec과 plan은 `draft → approved`.
 

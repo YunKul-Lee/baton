@@ -23,6 +23,7 @@ superpowers가 먼저 설치되어 있어야 합니다.
 | 새 아이디어, 티켓, 장애를 intent로 정리 | `/baton:intent <설명>` (비워 두면 대화로 시작) |
 | 승인된 intent로 설계 | `/baton:spec [intent 경로·이름]` — brainstorming으로 진행 |
 | 승인된 spec으로 계획 | `/baton:plan [spec 경로·이름]` — writing-plans로 작성, 승인 후 실행 방법 선택 |
+| 위험한 작업에 승인 규칙 설치 | `/baton:guard [추가로 막을 작업]` — 저장소를 훑어 ask/deny 규칙 초안 → 승인 → `.claude/`에 설치 |
 
 `baton` 스킬은 저장소에 `intent/` 폴더가 있거나 intent, spec, plan을 언급하면 자동으로 적용됩니다.
 
@@ -58,8 +59,8 @@ intent Status: `draft → approved → building → done` (중단 시 `dropped`)
 │   ├── plans/
 │   └── lessons.md
 └── .claude/
-    ├── settings.json             # 권한, hook 등록
-    ├── hooks/                    # 승인 게이트 스크립트
+    ├── settings.json             # 권한(ask/deny 규칙), hook 등록
+    ├── hooks/                    # guard.sh, guard-rules.txt (정규식 규칙이 있을 때만)
     └── skills/<정책명>/SKILL.md   # 반복되는 프로젝트 규칙
 ```
 
@@ -70,7 +71,7 @@ intent Status: `draft → approved → building → done` (중단 시 `dropped`)
 **기존 운영 시스템**:
 1. CLAUDE.md — `/init`으로 만든 뒤, 코드를 읽으면 알 수 있는 내용은 지우고 코드에 없는 규칙만 남깁니다.
 2. 피드백 루프 — 테스트와 빌드를 한 줄 명령으로 만듭니다. 테스트가 없는 영역은 현재 동작을 고정하는 테스트부터 추가합니다.
-3. 승인 hook — 사람이 반드시 확인해야 하는 작업(운영 DB, 마이그레이션, 배포 설정, 비밀 값)을 hook으로 막습니다.
+3. 승인 규칙 — 사람이 반드시 확인해야 하는 작업(운영 DB, 마이그레이션, 배포 설정, 비밀 값)을 `/baton:guard`로 막습니다. 기본은 Claude Code 내장 권한 규칙이고, 정규식이 필요한 규칙만 hook으로 설치합니다. 실수 방지 장치이며 보안 경계는 아닙니다.
 4. 작은 버그 하나를 intent → spec → plan 순서로 끝까지 처리해 봅니다.
 5. 반복되는 리뷰 지적을 `.claude/skills/`로 옮깁니다.
 6. PR 리뷰 자동화와 Maintain 루프를 붙입니다.
@@ -81,7 +82,7 @@ intent Status: `draft → approved → building → done` (중단 시 `dropped`)
 
 1. 변경 사항을 커밋합니다.
 2. `plugin.json`의 `version`을 올립니다. 기능 추가는 `0.x.0`, 수정은 `0.x.y`를 올립니다.
-3. `claude plugin validate .`로 검증하고 푸시합니다.
+3. `bash tests/guard_test.sh`와 `claude plugin validate .`로 검증하고 푸시합니다.
 
 버전을 올리지 않으면 이미 설치한 쪽에서는 변경 사항을 받지 않습니다.
 
@@ -89,7 +90,7 @@ intent Status: `draft → approved → building → done` (중단 시 `dropped`)
 
 - [x] v0.1 — `baton` 스킬, 산출물 템플릿, `/baton:intent`
 - [x] v0.2 — `/baton:spec`, `/baton:plan` 명령
-- [ ] 승인 hook 예시 (운영 명령 차단)
+- [x] v0.3 — 승인 규칙 설치 (`/baton:guard`)
 - [ ] `REVIEW.md` 템플릿과 PR 리뷰 연동
 - [ ] Maintain: 장애 → intent 자동 생성, lessons 정리
 
