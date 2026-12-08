@@ -1,6 +1,6 @@
 # Intent: approval-guard
 
-Author: YunKul Lee · Status: building · Source: 아이디어 (README 로드맵 "승인 hook 예시")
+Author: YunKul Lee · Status: done · Source: 아이디어 (README 로드맵 "승인 hook 예시")
 
 ## 문제
 
