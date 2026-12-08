@@ -11,7 +11,7 @@ README의 "기존 운영 시스템 적용 순서" 3단계(승인 hook)를 Baton�
 목표
 
 - `/baton:guard`가 저장소의 위험 지점을 찾아 규칙 초안을 만들고, 승인받아 `.claude/`에 설치하고 커밋한다.
-- 규칙은 `ask`(사람 확인)와 `deny`(차단) 두 종류이고, Bash 명령과 파일 수정(Edit·Write) 둘 다 다룬다.
+- 규칙은 `ask`(사람 확인)와 `deny`(차단) 두 종류이고, Bash 명령과 파일 수정 둘 다 다룬다. 파일 수정은 Edit·Write 도구뿐 아니라 Bash로 고치는 경우(`sed -i`, `>>`, `touch`, `. ./.env`)도 포함한다.
 - 대부분의 저장소는 Claude Code 내장 권한 규칙만으로 끝나고, 스크립트는 필요할 때만 설치된다.
 
 비목표
@@ -19,7 +19,6 @@ README의 "기존 운영 시스템 적용 순서" 3단계(승인 hook)를 Baton�
 - 보안 경계. 이 장치는 실수 방지용이다. Claude가 스크립트 파일을 만들어 실행하거나 변수로 명령을 감추는 식의 우회는 막지 못한다.
 - 플러그인 차원의 전역 hook 등록.
 - Windows 지원.
-- 파일 수정에 대한 hook 규칙. 파일 보호는 내장 규칙으로만 한다.
 
 실패로 볼 것
 
@@ -32,7 +31,7 @@ README의 "기존 운영 시스템 적용 순서" 3단계(승인 hook)를 Baton�
 
 - macOS와 Linux. hook 스크립트는 bash와 기본 도구(`sed`, `grep`)만 쓴다. `jq`, `python3`를 요구하지 않는다. 최근 macOS에는 `python3`가 기본으로 깔려 있지 않다.
 - Claude Code의 권한 규칙 문법과 PreToolUse hook 출력 형식을 따른다.
-  - 내장 규칙: `permissions.ask` / `permissions.deny`. Bash 규칙의 `*`는 어디에나 올 수 있고, `&&`, `|`, 서브셸로 이어진 명령은 하위 명령마다 검사된다. 파일 규칙(`Edit(...)`)은 gitignore 패턴이며 `/path`는 프로젝트 루트 기준이다. ask 규칙은 auto·bypassPermissions 모드에서도 확인을 받는다.
+  - 내장 규칙: `permissions.ask` / `permissions.deny`. Bash 규칙의 `*`는 어디에나 올 수 있고, `&&`, `|`, 서브셸로 이어진 명령은 하위 명령마다 검사된다. 파일 규칙(`Edit(...)`)은 gitignore 패턴이며 `/path`는 프로젝트 루트 기준이다. `Edit(...)` 규칙은 파일 편집 도구에만 적용되고 Bash 명령에는 적용되지 않는다 (예시 저장소의 auto mode 세션에서 Claude가 `.env`를 `sed -i`로 고쳐 규칙을 피한 것을 확인함). ask 규칙은 auto·bypassPermissions 모드에서도 확인을 받는다.
   - hook: 입력은 stdin JSON(`tool_input.command`). 출력 `hookSpecificOutput.permissionDecision`이 `"ask"`면 확인 창에 `permissionDecisionReason`을 보여 주고, `"deny"`면 막고 이유를 Claude에게 전한다. 아무것도 출력하지 않고 0으로 끝나면 평소 권한 흐름을 따른다.
 
 ## 접근법
@@ -99,8 +98,8 @@ deny	main 강제 푸시	git push.*(-f|--force).*main
    - 마이그레이션: 도구(`flyway`, `alembic`, `prisma migrate`, `rails db:migrate` 등)와 마이그레이션 폴더.
    - 배포: `kubectl`, `helm`, `terraform`, 배포 workflow, 배포 스크립트.
    - 비밀 값: `.env*`, 자격 증명 파일.
-   - 공통 기본: main/master 강제 푸시 deny, `.env` 출력 deny, `.env*` 수정 ask.
-3. **규칙 초안 표**: 규칙마다 층(내장/hook), 판정, 이유, 패턴, 찾은 근거(파일 경로), 걸려야 할 예시, 통과해야 할 예시를 적는다. 내장 규칙으로 표현할 수 있으면 내장 규칙을 쓴다. hook은 정규식 대안·옵션 조합이 필요하거나 이유를 보여 줘야 할 때만 쓴다. 다시 실행한 경우에는 지금 규칙과의 차이(추가, 변경, 삭제 제안)로 보여 준다.
+   - 공통 기본: main/master 강제 푸시 deny(hook), `.env` 출력 deny(`Bash(cat *.env*)`), `.env*` 수정 ask(`Edit(/.env*)`), Bash 명령에 `.env`가 들어가면 ask(hook).
+3. **규칙 초안 표**: 규칙마다 층(내장/hook), 판정, 이유, 패턴, 찾은 근거(파일 경로), 걸려야 할 예시, 통과해야 할 예시를 적는다. 내장 규칙으로 표현할 수 있으면 내장 규칙을 쓴다. hook은 정규식 대안·옵션 조합이 필요하거나 이유를 보여 줘야 할 때만 쓴다. 단, 파일·폴더 보호 규칙(`Edit(...)`)을 만들면 같은 경로를 Bash 명령에서 잡는 hook ask 규칙을 짝으로 함께 만든다. Bash로 파일을 고치는 경우를 내장 규칙으로는 잡을 수 없기 때문이다. 다시 실행한 경우에는 지금 규칙과의 차이(추가, 변경, 삭제 제안)로 보여 준다.
 4. **예시 실행**: hook 규칙은 초안 규칙 파일과 템플릿 guard.sh로 예시 명령을 실제로 실행해 판정을 표에 적는다. 내장 규칙은 문법에 따른 예상 판정을 적는다.
 5. **승인 받기**: 표를 보여 주고 승인을 묻는다. 수정 요청이 오면 반영하고 4부터 다시 한다.
 6. **설치**: settings.json은 기존 내용을 보존하고 합친다(같은 규칙은 한 번만, 승인되지 않은 삭제는 하지 않음). hook 규칙이 있으면 guard.sh와 guard-rules.txt를 복사하고 실행 권한을 주고 hook을 등록한다. hook 규칙이 하나도 없으면 hook을 등록하지 않는다.
@@ -117,6 +116,7 @@ deny	main 강제 푸시	git push.*(-f|--force).*main
 - 이스케이프된 따옴표와 줄바꿈이 있는 명령
 - `description` 필드에만 패턴이 들어간 입력은 통과
 - 규칙 파일 없음, 잘못된 줄 → ask
+- 템플릿의 `.env` 규칙: `sed -i … .env`, `echo A=1 >> .env`, `touch .env.local`, `. ./.env` → ask. `node -e "process.env.X"`, `ls src/environment.ts` → 통과
 
 ## 빌더에게 맡긴 것
 
@@ -128,8 +128,12 @@ deny	main 강제 푸시	git push.*(-f|--force).*main
 ## intent의 열린 질문에 대한 답
 
 - [x] hook 입력(JSON)을 추가 설치 없이 어떻게 읽을까? → `sed`로 `tool_input.command`만 꺼낸다. `python3`는 최근 macOS에 기본 설치되어 있지 않아 쓰지 않는다. JSON 전체에 패턴을 맞추면 `description` 필드에 걸리므로 명령만 꺼낸다.
-- [x] Bash 명령 외에 Edit·Write 보호도 넣을까? → 넣는다. 내장 `Edit(...)` 규칙으로 하고, hook은 Bash 명령에만 쓴다.
+- [x] Bash 명령 외에 Edit·Write 보호도 넣을까? → 넣는다. Edit·Write 도구는 내장 `Edit(...)` 규칙으로, 같은 경로를 Bash로 건드리는 명령은 짝이 되는 hook ask 규칙으로 막는다.
 - [x] 규칙 형식과 실수 방지 → 내장 규칙은 Claude Code 문법, hook 규칙은 `판정⇥이유⇥ERE`. 설치 전에 규칙마다 걸려야 할 예시와 통과해야 할 예시를 표로 보여 주고, hook 규칙은 실제로 실행해 확인한다.
 - [x] 위험 지점을 찾는 근거 → DB 클라이언트와 접속 정보, 마이그레이션 도구와 폴더, 배포 설정, `.env*`와 자격 증명 파일, 그리고 공통 기본 규칙. ("`/baton:guard` 절차" 2단계)
 - [x] 기존 settings와 합치기, 다시 실행 → 기존 내용을 보존해 합치고 중복은 넣지 않는다. 다시 실행하면 지금 규칙과의 차이를 보여 주고 승인 없이 지우지 않는다.
 - [x] 이 저장소의 테스트 명령 → `bash tests/guard_test.sh`.
+
+## 변경 이력
+
+- 2026-12-08: 예시 저장소에서 실제로 확인해 보니, Claude가 `.env`를 Bash(`sed -i`, `touch`)로 고쳐 `Edit(...)` 규칙을 피했다. "파일 보호는 내장 규칙으로만"을 철회하고, 파일 보호 규칙마다 Bash용 hook ask 규칙을 짝으로 두도록 바꿨다.
