@@ -1,0 +1,14 @@
+# Baton guard hook 규칙. 한 줄에 규칙 하나: 판정<TAB>이유<TAB>정규식(ERE)
+# - 판정: ask(사람에게 확인) 또는 deny(차단)
+# - 정규식은 줄바꿈을 공백으로 바꾼 Bash 명령 전체에 grep -E로 맞춘다 (대소문자 구분)
+# - 빈 줄과 #로 시작하는 줄은 무시한다
+# - 명령 앞부분이나 * 와일드카드로 잡히는 규칙은 여기가 아니라 .claude/settings.json의
+#   permissions.ask / permissions.deny(내장 규칙)에 둔다. 여기는 정규식이 필요하거나 이유를 보여 줘야 하는 규칙만.
+
+# 공통: main/master 강제 푸시 (옵션 위치와 -f/--force/--force-with-lease 조합은 내장 규칙으로 잡기 어렵다)
+deny	main/master 강제 푸시	git push.*(-f|--force).*(main|master)
+
+# 예시 — 저장소에 맞게 고쳐 주석을 푼다
+# ask	운영 DB 접속	(psql|mysql|mongosh|redis-cli).*(prod|PROD)
+# ask	DB 마이그레이션	(flyway|alembic upgrade|prisma migrate deploy|rails db:migrate)
+# ask	운영 배포	(kubectl|helm|terraform).*(prod|production)

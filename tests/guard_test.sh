@@ -86,6 +86,13 @@ test_no_command() {
   check no_command '' "$out"
 }
 
+test_template_rules() {
+  local t="$ROOT/skills/baton/templates/guard/guard-rules.txt"
+  check template_force_push deny "$(decision_of "$(run_guard "$t" "$(bash_input 'git push --force origin main')")")"
+  check template_push pass "$(decision_of "$(run_guard "$t" "$(bash_input 'git push origin main')")")"
+  check template_ls pass "$(decision_of "$(run_guard "$t" "$(bash_input 'ls')")")"
+}
+
 test_missing_rules
 test_bad_line
 test_bad_regex
@@ -94,6 +101,7 @@ test_crlf_rules
 test_reason_json
 test_multi_reason
 test_no_command
+test_template_rules
 
 printf '%d/%d passed\n' "$((total - fails))" "$total"
 [ "$fails" -eq 0 ]
