@@ -21,8 +21,8 @@ superpowers가 먼저 설치되어 있어야 합니다.
 | 하고 싶은 일 | 방법 |
 |---|---|
 | 새 아이디어, 티켓, 장애를 intent로 정리 | `/baton:intent <설명>` (비워 두면 대화로 시작) |
-| 승인된 intent로 설계 | "intent/<파일>로 spec 만들어 줘" — brainstorming으로 진행 |
-| 승인된 spec으로 계획과 구현 | "spec으로 plan 만들어 줘" — writing-plans → 실행 |
+| 승인된 intent로 설계 | `/baton:spec [intent 경로·이름]` — brainstorming으로 진행 |
+| 승인된 spec으로 계획 | `/baton:plan [spec 경로·이름]` — writing-plans로 작성, 승인 후 실행 방법 선택 |
 
 `baton` 스킬은 저장소에 `intent/` 폴더가 있거나 intent, spec, plan을 언급하면 자동으로 적용됩니다.
 
@@ -45,7 +45,7 @@ superpowers가 먼저 설치되어 있어야 합니다.
 | Deploy | 리뷰, 머지 | requesting-code-review, receiving-code-review, finishing-a-development-branch | 머지·배포 승인 |
 | Maintain | 새 intent, `docs/lessons.md` | systematic-debugging → 다시 Plan | 우선순위 결정 |
 
-intent Status: `draft → approved → building → done` (중단 시 `dropped`).
+intent Status: `draft → approved → building → done` (중단 시 `dropped`). spec과 plan Status: `draft → approved`. plan이 승인되면 intent는 `building`이 됩니다.
 
 ## Baton을 쓰는 저장소의 구조
 
@@ -88,7 +88,7 @@ intent Status: `draft → approved → building → done` (중단 시 `dropped`)
 ## 로드맵
 
 - [x] v0.1 — `baton` 스킬, 산출물 템플릿, `/baton:intent`
-- [ ] `/baton:spec`, `/baton:plan` 명령
+- [x] v0.2 — `/baton:spec`, `/baton:plan` 명령
 - [ ] 승인 hook 예시 (운영 명령 차단)
 - [ ] `REVIEW.md` 템플릿과 PR 리뷰 연동
 - [ ] Maintain: 장애 → intent 자동 생성, lessons 정리

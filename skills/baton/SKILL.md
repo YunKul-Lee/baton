@@ -1,6 +1,6 @@
 ---
 name: baton
-description: Use when starting new work in a repository that uses Baton (an intent/ folder exists, or the user mentions intent.md, spec, plan, /intent, or "바톤") — a new idea, feature, bug fix, ticket, or production incident — and before writing a spec, a plan, or code for it. 새 기능·수정·장애 대응을 시작할 때, intent/spec/plan 문서를 다룰 때.
+description: Use when starting new work in a repository that uses Baton (an intent/ folder exists, or the user mentions intent.md, spec, plan, /baton:intent, /baton:spec, /baton:plan, or "바톤") — a new idea, feature, bug fix, ticket, or production incident — and before writing a spec, a plan, or code for it. 새 기능·수정·장애 대응을 시작할 때, intent/spec/plan 문서를 다룰 때.
 ---
 
 # Baton
@@ -30,19 +30,19 @@ description: Use when starting new work in a repository that uses Baton (an inte
 | 단계 | 산출물 | 진행 방법 (superpowers) | 다음으로 넘어가는 조건 |
 |---|---|---|---|
 | Plan | intent | brainstorming 앞부분: 문제, 대상, 성공 기준, 하지 않을 것, 제약 | 사용자가 intent를 승인 → `Status: approved` |
-| Design | spec | brainstorming 뒷부분: 접근법 2~3개 → 사용자 선택 → 설계 문서 | 사용자가 spec 승인, intent의 열린 질문에 모두 답함 |
-| Build | plan, 코드 | writing-plans → subagent-driven-development 또는 executing-plans, using-git-worktrees | plan 승인 후에만 코드 작성 |
+| Design | spec | brainstorming 뒷부분: 접근법 2~3개 → 사용자 선택 → 설계 문서 | 사용자가 spec 승인 → `Status: approved`, intent의 열린 질문에 모두 답함 |
+| Build | plan, 코드 | writing-plans → subagent-driven-development 또는 executing-plans, using-git-worktrees | plan 승인(`Status: approved`, intent는 `building`) 후에만 코드 작성 |
 | Test | 실행 증거 | test-driven-development, verification-before-completion, systematic-debugging | 테스트·빌드를 실제로 실행한 출력 |
 | Deploy | 리뷰, 머지 | requesting-code-review, receiving-code-review, finishing-a-development-branch | 사용자가 머지·배포 승인 → intent `Status: done` |
 | Maintain | 새 intent, lessons | systematic-debugging → 큰 문제는 새 intent로 Plan에 되돌림 | 재발 방지 장치(테스트, hook, 문서) 추가 |
 
-intent Status 흐름: `draft → approved → building → done` (중단 시 `dropped`).
+intent Status 흐름: `draft → approved → building → done` (중단 시 `dropped`). spec과 plan은 `draft → approved`.
 
 ## 시작할 때 판단
 
-1. **승인된 intent가 있나?** 없으면 Plan부터. `/intent` 명령이 있으면 그 절차를 따른다.
-2. **있다면 spec이 있나?** 없으면 그 intent를 읽고 Design부터.
-3. **spec이 있다면 plan이 있나?** 없으면 writing-plans로 plan부터.
+1. **승인된 intent가 있나?** 없으면 Plan부터. `/baton:intent` 절차를 따른다.
+2. **있다면 승인된 spec이 있나?** 없으면 그 intent를 읽고 Design부터. `/baton:spec` 절차를 따른다.
+3. **spec이 있다면 승인된 plan이 있나?** 없으면 writing-plans로 plan부터. `/baton:plan` 절차를 따른다.
 4. 사용자가 "그냥 고쳐 줘"처럼 단계를 건너뛰라고 명시하면 따르되, 어떤 단계를 건너뛰었는지 한 줄로 말한다.
 
 **작은 변경** (오타, 한 줄 설정, 명백한 버그 한 곳): intent와 spec을 각각 몇 줄로 짧게 쓰거나, 사용자가 원하면 생략한다. 생략해도 테스트와 검증 단계는 생략하지 않는다.

@@ -1,6 +1,6 @@
 # <이름> 구현 계획
 
-Spec: docs/specs/<YYYY-MM-DD>-<이름>-design.md · Intent: intent/<YYYY-MM-DD>-<이름>.md
+Spec: docs/specs/<YYYY-MM-DD>-<이름>-design.md · Intent: intent/<YYYY-MM-DD>-<이름>.md · Status: draft
 
 ## 작업 목록
 
