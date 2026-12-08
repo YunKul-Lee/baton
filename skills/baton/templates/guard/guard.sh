@@ -21,8 +21,8 @@ deny=()
 ask=()
 errors=()
 
-if [ ! -f "$rules" ]; then
-  errors+=("$rules 없음")
+if [ ! -f "$rules" ] || [ ! -r "$rules" ]; then
+  errors+=("$rules 없음 또는 읽을 수 없음")
 else
   n=0
   while IFS= read -r line || [ -n "$line" ]; do

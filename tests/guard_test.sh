@@ -91,6 +91,35 @@ test_template_rules() {
   check template_force_push deny "$(decision_of "$(run_guard "$t" "$(bash_input 'git push --force origin main')")")"
   check template_push pass "$(decision_of "$(run_guard "$t" "$(bash_input 'git push origin main')")")"
   check template_ls pass "$(decision_of "$(run_guard "$t" "$(bash_input 'ls')")")"
+  local c
+  for c in 'git push origin main --force' 'git push origin main -f' 'git push -uf origin main' \
+           'git push origin +main' 'git push origin +HEAD:main' 'git push --force-with-lease origin master' \
+           'git push -f origin main'; do
+    check "template_deny [$c]" deny "$(decision_of "$(run_guard "$t" "$(bash_input "$c")")")"
+  done
+  for c in 'git push --follow-tags origin main' 'git push origin hotfix-for-main' 'git push -u origin main' \
+           'git push --force origin feature' 'git push origin main:feature'; do
+    check "template_pass [$c]" pass "$(decision_of "$(run_guard "$t" "$(bash_input "$c")")")"
+  done
+}
+
+test_unreadable_rules() {
+  [ "$(id -u)" -eq 0 ] && return 0
+  cp "$RULES" "$TMP/noread.txt"; chmod 000 "$TMP/noread.txt"
+  check unreadable_rules ask "$(decision_of "$(run_guard "$TMP/noread.txt" "$(bash_input 'ls')")")"
+  chmod 600 "$TMP/noread.txt"
+}
+
+# 템플릿 settings.json에 등록된 hook 명령을 Claude Code처럼 sh -c로 실행한다.
+# 경로에 공백이 있고 guard.sh에 실행 권한이 없어도 동작해야 한다.
+test_template_hook_command() {
+  local proj="$TMP/my proj" cmd out
+  mkdir -p "$proj/.claude/hooks"
+  cp "$GUARD" "$proj/.claude/hooks/guard.sh"; chmod 644 "$proj/.claude/hooks/guard.sh"
+  cp "$RULES" "$proj/.claude/hooks/guard-rules.txt"
+  cmd="$(sed -nE 's/.*"command": "(.*)"$/\1/p' "$ROOT/skills/baton/templates/guard/settings.json" | sed 's/\\"/"/g')"
+  out="$(bash_input 'git push --force origin main' | CLAUDE_PROJECT_DIR="$proj" sh -c "$cmd" 2>/dev/null)"
+  check template_hook_command deny "$(decision_of "$out")"
 }
 
 test_missing_rules
@@ -102,6 +131,8 @@ test_reason_json
 test_multi_reason
 test_no_command
 test_template_rules
+test_unreadable_rules
+test_template_hook_command
 
 printf '%d/%d passed\n' "$((total - fails))" "$total"
 [ "$fails" -eq 0 ]

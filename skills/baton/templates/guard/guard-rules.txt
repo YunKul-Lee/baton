@@ -5,8 +5,9 @@
 # - 명령 앞부분이나 * 와일드카드로 잡히는 규칙은 여기가 아니라 .claude/settings.json의
 #   permissions.ask / permissions.deny(내장 규칙)에 둔다. 여기는 정규식이 필요하거나 이유를 보여 줘야 하는 규칙만.
 
-# 공통: main/master 강제 푸시 (옵션 위치와 -f/--force/--force-with-lease 조합은 내장 규칙으로 잡기 어렵다)
-deny	main/master 강제 푸시	git push.*(-f|--force).*(main|master)
+# 공통: main/master 강제 푸시. 옵션이 브랜치 앞뒤 어디에 와도, -uf 같은 묶음 옵션, --force-with-lease, +main 형태도 잡는다.
+# --follow-tags나 hotfix-for-main 같은 이름은 걸리지 않게 옵션과 브랜치를 단어 단위로 맞춘다.
+deny	main/master 강제 푸시	git push.*([[:space:]](-[[:alnum:]]*f[[:alnum:]]*|--force[[:alnum:]-]*)[[:space:]](.*[[:space:]:])?\+?(main|master)([[:space:]]|$)|[[:space:]:]\+?(main|master)[[:space:]](.*[[:space:]])?(-[[:alnum:]]*f[[:alnum:]]*|--force[[:alnum:]-]*)([[:space:]]|$)|[[:space:]]\+([^[:space:]]*:)?(main|master)([[:space:]]|$))
 
 # 예시 — 저장소에 맞게 고쳐 주석을 푼다
 # ask	운영 DB 접속	(psql|mysql|mongosh|redis-cli).*(prod|PROD)
