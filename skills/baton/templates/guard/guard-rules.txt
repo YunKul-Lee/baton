@@ -9,6 +9,11 @@
 # --follow-tags나 hotfix-for-main 같은 이름은 걸리지 않게 옵션과 브랜치를 단어 단위로 맞춘다.
 deny	main/master 강제 푸시	git push.*([[:space:]](-[[:alnum:]]*f[[:alnum:]]*|--force[[:alnum:]-]*)[[:space:]](.*[[:space:]:])?\+?(main|master)([[:space:]]|$)|[[:space:]:]\+?(main|master)[[:space:]](.*[[:space:]])?(-[[:alnum:]]*f[[:alnum:]]*|--force[[:alnum:]-]*)([[:space:]]|$)|[[:space:]]\+([^[:space:]]*:)?(main|master)([[:space:]]|$))
 
+# 공통: Bash로 .env* 파일을 읽거나 고치는 명령 (sed -i, >>, touch, . ./.env 등).
+# 내장 Edit(/.env*) 규칙은 Edit·Write 도구에만 적용되므로 Bash 쪽은 여기서 잡는다.
+# process.env나 environment.ts처럼 단어 중간의 .env는 걸리지 않는다.
+ask	.env 파일 접근 (Bash)	(^|[[:space:]/=<>'"(;&|])\.env
+
 # 예시 — 저장소에 맞게 고쳐 주석을 푼다
 # ask	운영 DB 접속	(psql|mysql|mongosh|redis-cli).*(prod|PROD)
 # ask	DB 마이그레이션	(flyway|alembic upgrade|prisma migrate deploy|rails db:migrate)

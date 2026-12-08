@@ -191,3 +191,20 @@ Expected: `✔ Validation passed`
 - 위험: sed 기반 JSON 추출이 예상 못 한 입력에서 명령을 잘못 꺼내 위험 명령을 통과시킨다. → 사례 파일에 입력을 추가해 재현하고 고친다. 내장 규칙이 기본 층이라 hook이 놓쳐도 내장 규칙은 그대로 동작한다.
 - 위험: 규칙이 너무 넓어 평범한 명령을 막는다. → 설치 전 "통과해야 할 예시" 열로 잡고, 설치 후에는 `/baton:guard`를 다시 실행해 규칙을 고친다.
 - 되돌리기: Baton 쪽은 이 plan의 커밋들을 revert한다. 설치 대상 저장소는 `chore: baton guard 규칙` 커밋을 revert한다.
+
+## 추가 작업 (spec 변경 이력 2026-12-08 반영)
+
+### Task 6: Bash로 하는 파일 수정 보호
+
+**Files:**
+- Modify: `skills/baton/templates/guard/guard-rules.txt` (`.env` hook ask 규칙)
+- Modify: `commands/guard.md` (공통 기본 규칙, Edit 규칙과 hook 규칙 짝 만들기)
+- Modify: `tests/guard_test.sh` (`test_template_env`)
+
+- [ ] **Step 1: 실패하는 테스트** — `test_template_env`: 템플릿 규칙으로 `sed -i '' 's/x/y/' .env`, `echo A=1 >> .env`, `touch .env.local`, `set -a && . ./.env && set +a` → `ask`. `node -e "console.log(process.env.X)"`, `ls src/environment.ts`, `git status` → 통과.
+- [ ] **Step 2: 실행해 실패 확인** — Run: `bash tests/guard_test.sh` / Expected: ask 사례 FAIL
+- [ ] **Step 3: 규칙 추가** — `ask<TAB>.env 파일 접근 (Bash)<TAB>(^|[[:space:]/=<>'"(;&|])\.env`
+- [ ] **Step 4: 통과 확인** — Run: `bash tests/guard_test.sh && /bin/bash tests/guard_test.sh` / Expected: 모두 PASS
+- [ ] **Step 5: `commands/guard.md` 수정** — 공통 기본에 `.env` hook ask 추가, 3단계에 "`Edit(...)` 규칙을 만들면 같은 경로를 잡는 hook ask 규칙을 짝으로" 추가. Run: `claude plugin validate .`
+- [ ] **Step 6: 커밋** — `fix(guard): Bash로 하는 파일 수정도 확인받기`
+- [ ] **Step 7: 예시 저장소 갱신 후 사용자 재확인** — auto mode 세션에서 `.env` 수정과 `.env.local` 생성이 확인 창을 띄우는지.

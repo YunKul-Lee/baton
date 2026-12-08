@@ -103,6 +103,16 @@ test_template_rules() {
   done
 }
 
+test_template_env() {
+  local t="$ROOT/skills/baton/templates/guard/guard-rules.txt" c
+  for c in "sed -i '' 's/x/y/' .env" 'echo A=1 >> .env' 'touch .env.local' 'set -a && . ./.env && set +a'; do
+    check "template_env_ask [$c]" ask "$(decision_of "$(run_guard "$t" "$(bash_input "$c")")")"
+  done
+  for c in 'node -e \"console.log(process.env.X)\"' 'ls src/environment.ts' 'git status'; do
+    check "template_env_pass [$c]" pass "$(decision_of "$(run_guard "$t" "$(bash_input "$c")")")"
+  done
+}
+
 test_unreadable_rules() {
   [ "$(id -u)" -eq 0 ] && return 0
   cp "$RULES" "$TMP/noread.txt"; chmod 000 "$TMP/noread.txt"
@@ -131,6 +141,7 @@ test_reason_json
 test_multi_reason
 test_no_command
 test_template_rules
+test_template_env
 test_unreadable_rules
 test_template_hook_command
 
