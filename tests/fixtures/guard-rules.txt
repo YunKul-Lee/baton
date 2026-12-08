@@ -1,0 +1,5 @@
+# 테스트용
+ask	운영 DB 접속	(psql|mysql).*(prod|PROD_)
+ask	DB 마이그레이션	(flyway|alembic upgrade)
+deny	main 강제 푸시	git push.*(-f|--force).*main
+deny	비밀 값 출력	cat .*\.env

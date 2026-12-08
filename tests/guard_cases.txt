@@ -1,0 +1,13 @@
+# 기대판정<TAB>command(JSON 이스케이프된 그대로)<TAB>description(선택)
+pass	ls -la
+pass	git status
+pass	npm test
+ask	psql $PROD_URL -c \"select 1\"
+ask	cd db && alembic upgrade head
+deny	git push --force origin main
+deny	cat .env
+deny	psql $PROD_URL && git push -f origin main
+ask	echo \"a\\\\b\"; mysql -h prod-db
+ask	psql \\\n  $PROD_URL
+pass	echo hello	psql $PROD_URL 실행하지 않음
+pass	git push origin feature
