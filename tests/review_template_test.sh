@@ -55,6 +55,17 @@ lookup_order() {
   rm -f "$tmp"
 }
 check review_lookup_order yes "$(lookup_order)"
+# 'Intent: 없음' 옵트아웃은 1단계에서 먼저 본다 (브랜치 이름 대체보다 앞)
+optout_first() {
+  [ "$pass_start" -gt 0 ] || { echo no; return; }
+  local tmp; tmp="$(mktemp)"
+  tail -n +"$pass_start" "$REVIEW" > "$tmp"
+  in_order "$tmp" 'Intent: 없음' '브랜치 이름'
+  rm -f "$tmp"
+}
+check review_optout_in_step1 yes "$(optout_first)"
+# 채우지 않은 자리표시자 경로는 없는 것으로 보고 다음 단계로
+check review_placeholder_path yes "$(has "$REVIEW" '자리표시자')"
 for s in '연결된 intent 없음 — 준수 패스 생략' '코드를 문서에 맞춘다' '문서를 고친다 (spec 변경 이력에 남기고 다시 승인)' 'Status' '빌더에게 맡긴 것'; do
   check "review_has [$s]" yes "$(has "$REVIEW" "$s")"
 done
