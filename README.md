@@ -24,6 +24,7 @@ superpowers가 먼저 설치되어 있어야 합니다.
 | 승인된 intent로 설계 | `/baton:spec [intent 경로·이름]` — brainstorming으로 진행 |
 | 승인된 spec으로 계획 | `/baton:plan [spec 경로·이름]` — writing-plans로 작성, 승인 후 실행 방법 선택 |
 | 위험한 작업에 승인 규칙 설치 | `/baton:guard [추가로 막을 작업]` — 저장소를 훑어 ask/deny 규칙 초안 → 승인 → `.claude/`에 설치 |
+| PR 리뷰가 intent·spec을 보게 하기 | `/baton:review [추가 리뷰 기준]` — 저장소를 훑어 `REVIEW.md`(intent·spec 준수 패스 포함)와 PR 본문 템플릿 초안 → 승인 → 설치. 리뷰는 `/code-review <PR>`로 |
 
 `baton` 스킬은 저장소에 `intent/` 폴더가 있거나 intent, spec, plan을 언급하면 자동으로 적용됩니다.
 
@@ -53,6 +54,8 @@ intent Status: `draft → approved → building → done` (중단 시 `dropped`)
 ```
 <repo>/
 ├── CLAUDE.md                     # 빌드·테스트 명령, 구조, 금지 사항
+├── REVIEW.md                     # 리뷰 기준, intent·spec 준수 패스 (/baton:review)
+├── .github/pull_request_template.md  # PR 본문의 Intent:/Spec:/Plan: 줄
 ├── intent/
 ├── docs/
 │   ├── specs/
@@ -74,7 +77,7 @@ intent Status: `draft → approved → building → done` (중단 시 `dropped`)
 3. 승인 규칙 — 사람이 반드시 확인해야 하는 작업(운영 DB, 마이그레이션, 배포 설정, 비밀 값)을 `/baton:guard`로 막습니다. 기본은 Claude Code 내장 권한 규칙이고, 정규식이 필요한 규칙만 hook으로 설치합니다. 실수 방지 장치이며 보안 경계는 아닙니다.
 4. 작은 버그 하나를 intent → spec → plan 순서로 끝까지 처리해 봅니다.
 5. 반복되는 리뷰 지적을 `.claude/skills/`로 옮깁니다.
-6. PR 리뷰 자동화와 Maintain 루프를 붙입니다.
+6. `/baton:review`로 `REVIEW.md`를 설치해 PR 리뷰가 intent·spec과 코드의 어긋남을 보게 하고, Maintain 루프를 붙입니다.
 
 ## 릴리스
 
@@ -91,7 +94,7 @@ intent Status: `draft → approved → building → done` (중단 시 `dropped`)
 - [x] v0.1 — `baton` 스킬, 산출물 템플릿, `/baton:intent`
 - [x] v0.2 — `/baton:spec`, `/baton:plan` 명령
 - [x] v0.3 — 승인 규칙 설치 (`/baton:guard`)
-- [ ] `REVIEW.md` 템플릿과 PR 리뷰 연동
+- [x] v0.4 — `REVIEW.md` 템플릿과 PR 리뷰 연동 (`/baton:review`)
 - [ ] Maintain: 장애 → intent 자동 생성, lessons 정리
 
 팀으로 확장할 때 추가할 것(비엔지니어의 intent 작성, 정책 스킬, CI eval, CI/CD 연동, 지표 기반 Maintain)은 플레이북의 해당 플레이를 참고합니다.

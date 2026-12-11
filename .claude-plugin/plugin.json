@@ -1,7 +1,7 @@
 {
   "name": "baton",
   "description": "Pass work from stage to stage as committed artifacts (intent → spec → plan → code), following the AI-native SDLC playbook and running each stage with superpowers skills.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "author": {
     "name": "YunKul Lee",
     "email": "gerion@gmail.com",

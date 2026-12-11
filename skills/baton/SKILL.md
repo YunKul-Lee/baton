@@ -33,7 +33,7 @@ description: Use when starting new work in a repository that uses Baton (an inte
 | Design | spec | brainstorming 뒷부분: 접근법 2~3개 → 사용자 선택 → 설계 문서 | 사용자가 spec 승인 → `Status: approved`, intent의 열린 질문에 모두 답함 |
 | Build | plan, 코드 | writing-plans → subagent-driven-development 또는 executing-plans, using-git-worktrees | plan 승인(`Status: approved`, intent는 `building`) 후에만 코드 작성 |
 | Test | 실행 증거 | test-driven-development, verification-before-completion, systematic-debugging | 테스트·빌드를 실제로 실행한 출력 |
-| Deploy | 리뷰, 머지 | requesting-code-review, receiving-code-review, finishing-a-development-branch | 사용자가 머지·배포 승인 → intent `Status: done` |
+| Deploy | PR, 리뷰, 머지 | requesting-code-review, receiving-code-review, finishing-a-development-branch. PR 본문에 `Intent:` / `Spec:` / `Plan:` 줄을 적고, 리뷰는 `/code-review`(`REVIEW.md`의 intent·spec 준수 패스 적용, 설치는 `/baton:review`)로 한다. `[준수]` 지적은 receiving-code-review로 판단하고, 문서를 고치기로 하면 spec 변경 이력에 남기고 다시 승인받는다 | 사용자가 머지·배포 승인 → intent `Status: done` |
 | Maintain | 새 intent, lessons | systematic-debugging → 큰 문제는 새 intent로 Plan에 되돌림 | 재발 방지 장치(테스트, `/baton:guard` 규칙, 문서) 추가 |
 
 intent Status 흐름: `draft → approved → building → done` (중단 시 `dropped`). spec과 plan은 `draft → approved`.
@@ -64,3 +64,4 @@ superpowers 스킬을 찾을 수 없으면 사용자에게 한 줄로 알리고,
 | intent에 해결책(구현 방법)을 적음 | intent는 문제와 원하는 결과만. 방법은 spec의 접근법 항목으로 |
 | plan에 intent·spec 경로를 빼먹음 | 머리말의 `Spec:`, `Intent:` 줄은 필수 |
 | 완료 후 intent Status를 그대로 둠 | 머지·배포가 끝나면 `done`으로 바꿔 커밋 |
+| PR 본문에 `Intent:` 줄을 빼먹음 | PR 템플릿의 `## Baton` 블록을 채운다. intent 없는 작은 변경이면 `Intent: 없음 (작은 변경)` |
