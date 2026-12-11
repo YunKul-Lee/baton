@@ -71,6 +71,21 @@ for re in '^Intent: intent/' '^Spec: docs/specs/' '^Plan: docs/plans/'; do
   check "pr_line [$re]" yes "$( [ -f "$PRT" ] && grep -qE "$re" "$PRT" && echo yes || echo no)"
 done
 
+# --- /baton:review 명령 ---
+check cmd_exists yes "$( [ -f "$CMD" ] && echo yes || echo no)"
+check cmd_has_description yes "$(has "$CMD" 'description:')"
+check cmd_has_argument_hint yes "$(has "$CMD" 'argument-hint:')"
+# 명령이 가리키는 templates/review/ 경로가 모두 실제로 있는가
+refs="$( [ -f "$CMD" ] && grep -oE 'templates/review/[A-Za-z_.-]+' "$CMD" | sort -u)"
+check cmd_refs_templates yes "$( [ -n "$refs" ] && echo yes || echo no)"
+for r in $refs; do
+  check "cmd_ref [$r]" yes "$( [ -f "$ROOT/skills/baton/$r" ] && echo yes || echo no)"
+done
+# 명령이 템플릿의 연결 지점을 쓰는가
+for s in 'baton:fill' '## intent·spec 준수 패스' '## Baton' 'chore: review 설치' '2.1.333'; do
+  check "cmd_has [$s]" yes "$(has "$CMD" "$s")"
+done
+
 if [ "$fails" -gt 0 ]; then
   printf '%d/%d failed\n' "$fails" "$total"
   exit 1
