@@ -85,7 +85,7 @@ intent Status: `draft → approved → building → done` (중단 시 `dropped`)
 
 1. 변경 사항을 커밋합니다.
 2. `plugin.json`의 `version`을 올립니다. 기능 추가는 `0.x.0`, 수정은 `0.x.y`를 올립니다.
-3. `bash tests/guard_test.sh`와 `claude plugin validate .`로 검증하고 푸시합니다.
+3. `bash tests/guard_test.sh`, `bash tests/review_template_test.sh`, `claude plugin validate .`로 검증하고 푸시합니다.
 
 버전을 올리지 않으면 이미 설치한 쪽에서는 변경 사항을 받지 않습니다.
 

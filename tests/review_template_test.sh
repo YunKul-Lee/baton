@@ -97,6 +97,17 @@ for s in 'baton:fill' '## intent·spec 준수 패스' '## Baton' 'chore: review 
   check "cmd_has [$s]" yes "$(has "$CMD" "$s")"
 done
 
+# 근거가 없는 fill 항목의 처리 안내
+check cmd_has_empty_fill yes "$(has "$CMD" '해당 없음')"
+
+# README 릴리스 절차가 이 테스트를 돌린다
+check readme_release_runs_review_test yes "$(grep -E '^3\. ' "$ROOT/README.md" | grep -qF 'tests/review_template_test.sh' && echo yes || echo no)"
+
+# 테스트 스크립트는 실행 권한이 있다
+for t in guard_test.sh review_template_test.sh; do
+  check "executable [$t]" yes "$( [ -x "$ROOT/tests/$t" ] && echo yes || echo no)"
+done
+
 if [ "$fails" -gt 0 ]; then
   printf '%d/%d failed\n' "$fails" "$total"
   exit 1
