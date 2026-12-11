@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# REVIEW.md·PR 템플릿과 /baton:review 명령 구조 테스트. 실행: bash tests/review_template_test.sh
+set -u
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+TPL="$ROOT/skills/baton/templates/review"
+REVIEW="$TPL/REVIEW.md"
+PRT="$TPL/pull_request_template.md"
+CMD="$ROOT/commands/review.md"
+fails=0
+total=0
+
+check() { # name expected actual
+  total=$((total + 1))
+  if [ "$2" != "$3" ]; then
+    fails=$((fails + 1))
+    printf 'FAIL %s: expected %s, got %s\n' "$1" "$2" "$3"
+  fi
+}
+
+# 파일에 고정 문자열이 있으면 yes
+has() { if [ -f "$1" ] && grep -qF -- "$2" "$1"; then echo yes; else echo no; fi; }
+# 고정 문자열이 처음 나오는 줄 번호 (없으면 0)
+line_of() { local n; n="$( [ -f "$1" ] && grep -nF -- "$2" "$1" | head -1 | cut -d: -f1)"; echo "${n:-0}"; }
+count_of() { if [ -f "$1" ]; then grep -cF -- "$2" "$1"; else echo 0; fi; }
+
+# 고정 문자열들이 주어진 순서로 처음 나타나면 yes
+in_order() {
+  local file="$1"; shift
+  local prev=0 n
+  for s in "$@"; do
+    n="$(line_of "$file" "$s")"
+    if [ "$n" -eq 0 ] || [ "$n" -lt "$prev" ]; then echo no; return; fi
+    prev="$n"
+  done
+  echo yes
+}
+
+# --- REVIEW.md ---
+check review_exists yes "$( [ -f "$REVIEW" ] && echo yes || echo no)"
+check review_sections_order yes "$(in_order "$REVIEW" \
+  '## 패스와 지적 형식' '## 이 저장소에서 Important란' '## 항상 확인할 것' '## 보고하지 않을 것' '## intent·spec 준수 패스')"
+for item in important always-check skip; do
+  check "fill_$item" 1 "$(count_of "$REVIEW" "<!-- baton:fill $item -->")"
+done
+for s in '[버그]' '[보안]' '[준수]' 'Important' 'Nit' '5개'; do
+  check "review_has [$s]" yes "$(has "$REVIEW" "$s")"
+done
+# 찾기 순서: 준수 패스의 '문서 찾기' 안에서 본문 줄 → 바꾼 파일 → 브랜치 이름
+pass_start="$(line_of "$REVIEW" '문서 찾기')"
+lookup_order() {
+  [ "$pass_start" -gt 0 ] || { echo no; return; }
+  local tmp; tmp="$(mktemp)"
+  tail -n +"$pass_start" "$REVIEW" > "$tmp"
+  in_order "$tmp" 'Intent:' 'intent/' 'docs/specs/' 'docs/plans/' '브랜치 이름'
+  rm -f "$tmp"
+}
+check review_lookup_order yes "$(lookup_order)"
+for s in '연결된 intent 없음 — 준수 패스 생략' '코드를 문서에 맞춘다' '문서를 고친다 (spec 변경 이력에 남기고 다시 승인)' 'Status' '빌더에게 맡긴 것'; do
+  check "review_has [$s]" yes "$(has "$REVIEW" "$s")"
+done
+check review_no_at_include 0 "$( [ -f "$REVIEW" ] && { grep -c '^@' "$REVIEW" || true; } || echo 0)"
+size="$( [ -f "$REVIEW" ] && wc -c < "$REVIEW" | tr -d ' ' || echo 999999)"
+check review_size_ok yes "$( [ "$size" -le 150000 ] && echo yes || echo no)"
+
+# --- PR 템플릿 ---
+check pr_exists yes "$( [ -f "$PRT" ] && echo yes || echo no)"
+for s in '## Baton' 'Intent: 없음 (작은 변경)' '## 검증'; do
+  check "pr_has [$s]" yes "$(has "$PRT" "$s")"
+done
+for re in '^Intent: intent/' '^Spec: docs/specs/' '^Plan: docs/plans/'; do
+  check "pr_line [$re]" yes "$( [ -f "$PRT" ] && grep -qE "$re" "$PRT" && echo yes || echo no)"
+done
+
+if [ "$fails" -gt 0 ]; then
+  printf '%d/%d failed\n' "$fails" "$total"
+  exit 1
+fi
+printf 'ok %d checks\n' "$total"
